@@ -9,6 +9,20 @@
 #include <linux/refcount.h>
 #include <linux/fs_parser.h>
 
+/* Private tail storage, never part of an Android KMI-visible structure. */
+#ifdef CONFIG_CGROUP_PIDS
+struct cgroup_pids_kabi {
+	struct cgroup_subsys_state __rcu *subsys;
+	struct list_head e_csets;
+};
+#define CGROUP_PIDS_KABI_SIZE sizeof(struct cgroup_pids_kabi)
+#else
+#define CGROUP_PIDS_KABI_SIZE 0
+#endif
+
+struct cgroup_subsys_state __rcu **
+cgroup_subsys_slot(struct cgroup *cgrp, int ssid);
+
 #define TRACE_CGROUP_PATH_LEN 1024
 extern spinlock_t trace_cgroup_path_lock;
 extern char trace_cgroup_path[TRACE_CGROUP_PATH_LEN];
@@ -175,10 +189,10 @@ extern struct list_head cgroup_roots;
 /**
  * for_each_subsys - iterate all enabled cgroup subsystems
  * @ss: the iteration cursor
- * @ssid: the index of @ss, CGROUP_SUBSYS_COUNT after reaching the end
+ * @ssid: the index of @ss, CGROUP_SUBSYS_COUNT_ACTIVE after reaching the end
  */
 #define for_each_subsys(ss, ssid)					\
-	for ((ssid) = 0; (ssid) < CGROUP_SUBSYS_COUNT &&		\
+	for ((ssid) = 0; (ssid) < CGROUP_SUBSYS_COUNT_ACTIVE &&		\
 	     (((ss) = cgroup_subsys[ssid]) || true); (ssid)++)
 
 static inline bool cgroup_is_dead(const struct cgroup *cgrp)

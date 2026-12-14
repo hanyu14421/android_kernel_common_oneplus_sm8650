@@ -53,10 +53,6 @@ SUBSYS(net_prio)
 SUBSYS(hugetlb)
 #endif
 
-#if IS_ENABLED(CONFIG_CGROUP_PIDS)
-SUBSYS(pids)
-#endif
-
 #if IS_ENABLED(CONFIG_CGROUP_RDMA)
 SUBSYS(rdma)
 #endif
@@ -70,6 +66,14 @@ SUBSYS(misc)
  */
 #if IS_ENABLED(CONFIG_CGROUP_DEBUG)
 SUBSYS(debug)
+#endif
+
+/*
+ * PIDS is appended after the frozen Android subsystem IDs.  Its state is
+ * kept out of the ABI-visible per-subsystem arrays; see cgroup-defs.h.
+ */
+#if IS_ENABLED(CONFIG_CGROUP_PIDS) && !defined(CGROUP_SUBSYS_KABI)
+SUBSYS(pids)
 #endif
 
 /*

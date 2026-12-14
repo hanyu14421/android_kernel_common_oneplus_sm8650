@@ -40,11 +40,25 @@ struct poll_table_struct;
 
 /* define the enumeration of all cgroup subsystems */
 #define SUBSYS(_x) _x ## _cgrp_id,
+#define CGROUP_SUBSYS_KABI
 enum cgroup_subsys_id {
 #include <linux/cgroup_subsys.h>
 	CGROUP_SUBSYS_COUNT,
 };
+#undef CGROUP_SUBSYS_KABI
 #undef SUBSYS
+
+/*
+ * Keep the original IDs and array bounds when enabling PIDS on a kernel
+ * whose Android KMI was frozen with CONFIG_CGROUP_PIDS=n.  Only cgroup core
+ * walks the extra runtime slot; ABI-visible arrays retain their old bounds.
+ */
+#ifdef CONFIG_CGROUP_PIDS
+enum { pids_cgrp_id = CGROUP_SUBSYS_COUNT };
+#define CGROUP_SUBSYS_COUNT_ACTIVE (CGROUP_SUBSYS_COUNT + 1)
+#else
+#define CGROUP_SUBSYS_COUNT_ACTIVE CGROUP_SUBSYS_COUNT
+#endif
 
 /* bits in struct cgroup_subsys_state flags field */
 enum {
